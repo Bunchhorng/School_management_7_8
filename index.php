@@ -536,7 +536,7 @@
             <a href="#home" class="nav-item">Home</a>
             <a href="#features" class="nav-item">Features</a>
             <a href="#about" class="nav-item">About</a>
-            <a href="login.php" class="btn btn-primary">
+            <a href="/php_7_8_workspace/school_management/auth/login.php" class="btn btn-primary">
                 <i class="bi bi-box-arrow-in-right"></i>
                 Login
             </a>
@@ -759,7 +759,7 @@
                 Sign in to access your school management portal.
             </p>
 
-            <a href="login.php" class="btn btn-primary">
+            <a href="/auth/login.php" class="btn btn-primary">
                 <i class="bi bi-box-arrow-in-right"></i>
                 Login to Your Account
             </a>
