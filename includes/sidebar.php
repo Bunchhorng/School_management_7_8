@@ -144,7 +144,7 @@ include __DIR__ . '/../includes/header.php';
 
         <!-- Dashboard -->
         <li class="nav-item">
-            <a href="dashboard.php" class="nav-link">
+            <a href="/php_7_8_workspace/school_management/dashboard.php" class="nav-link">
                 <i class="bi bi-speedometer2"></i>
                 <span>Dashboard</span>
             </a>
@@ -159,7 +159,7 @@ include __DIR__ . '/../includes/header.php';
 
         <!-- Students -->
         <li class="nav-item">
-            <a href="students.php" class="nav-link">
+            <a href="/php_7_8_workspace/school_management/students/index.php" class="nav-link">
                 <i class="bi bi-mortarboard"></i>
                 <span>Students</span>
             </a>
