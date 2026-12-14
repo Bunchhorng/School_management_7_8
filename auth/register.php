@@ -1,4 +1,66 @@
-<?php include __DIR__ . '/../includes/header.php';?>
+<?php 
+include __DIR__ . '/../includes/header.php';
+include __DIR__ . '/../config/database.php';
+
+session_start();
+
+$conn = connect_db();
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    $username = trim($_POST["username"] ?? "");
+    $email = trim($_POST["email"] ?? "");
+    $password = $_POST["password"] ?? "";
+
+    // Validate fields
+    if (empty($username) || empty($email) || empty($password)) {
+        die("All fields are required.");
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        die("Invalid email address.");
+    }
+
+    if (strlen($password) < 8) {
+        die("Password must be at least 8 characters.");
+    }
+
+    // Check if email exists
+    $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+    $stmt->store_result();
+
+    if ($stmt->num_rows > 0) {
+        die("Email already registered.");
+    }
+
+    $stmt->close();
+
+    // Hash password
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+    // Insert user
+    $stmt = $conn->prepare(
+        "INSERT INTO users (username, email, password) VALUES (?, ?, ?)"
+    );
+
+    $stmt->bind_param("sss", $username, $email, $hashedPassword);
+
+    if ($stmt->execute()) {
+        echo "Registration successful!";
+    } else {
+        echo "Registration failed.";
+    }
+
+    $stmt->close();
+    header("Location: /../php_7_8_workspace/school_management/auth/login.php");
+}
+
+$conn->close();
+
+
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -249,36 +311,15 @@
                     </div>
 
                     <!-- REGISTER FORM: UI ONLY -->
-                    <form>
+                    <form method="post">
 
                         <div class="row g-3">
 
-                            <!-- Full Name -->
-                            <div class="col-md-6">
-                                <label for="fullName" class="form-label">
-                                    Full Name
-                                </label>
-
-                                <div class="input-group">
-                                    <span class="input-group-text px-3">
-                                        <i class="bi bi-person"></i>
-                                    </span>
-
-                                    <input type="text"
-                                           id="fullName"
-                                           name="full_name"
-                                           class="form-control py-3"
-                                           placeholder="Your full name"
-                                           autocomplete="name">
-                                </div>
-                            </div>
-
                             <!-- Username -->
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <label for="username" class="form-label">
                                     Username
                                 </label>
-
                                 <div class="input-group">
                                     <span class="input-group-text px-3">
                                         <i class="bi bi-at"></i>
@@ -294,7 +335,7 @@
                             </div>
 
                             <!-- Email -->
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <label for="email" class="form-label">
                                     Email Address
                                 </label>
@@ -313,28 +354,10 @@
                                 </div>
                             </div>
 
-                            <!-- Phone -->
-                            <div class="col-md-6">
-                                <label for="phone" class="form-label">
-                                    Phone Number
-                                </label>
-
-                                <div class="input-group">
-                                    <span class="input-group-text px-3">
-                                        <i class="bi bi-telephone"></i>
-                                    </span>
-
-                                    <input type="tel"
-                                           id="phone"
-                                           name="phone"
-                                           class="form-control py-3"
-                                           placeholder="Enter phone number"
-                                           autocomplete="tel">
-                                </div>
-                            </div>
+                    
 
                             <!-- Password -->
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <label for="password" class="form-label">
                                     Password
                                 </label>
@@ -353,25 +376,7 @@
                                 </div>
                             </div>
 
-                            <!-- Confirm Password -->
-                            <div class="col-md-6">
-                                <label for="confirmPassword" class="form-label">
-                                    Confirm Password
-                                </label>
-
-                                <div class="input-group">
-                                    <span class="input-group-text px-3">
-                                        <i class="bi bi-shield-lock"></i>
-                                    </span>
-
-                                    <input type="password"
-                                           id="confirmPassword"
-                                           name="confirm_password"
-                                           class="form-control py-3"
-                                           placeholder="Confirm password"
-                                           autocomplete="new-password">
-                                </div>
-                            </div>
+        
 
                             <!-- Terms -->
                             <div class="col-12 mt-4">
@@ -396,7 +401,7 @@
 
                             <!-- Create Account Button -->
                             <div class="col-12 mt-4">
-                                <button type="button"
+                                <button type="submit"
                                         class="btn btn-primary btn-register w-100 py-3 rounded-3 fw-semibold">
 
                                     <i class="bi bi-person-plus me-2"></i>
