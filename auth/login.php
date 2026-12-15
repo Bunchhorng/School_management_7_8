@@ -1,4 +1,74 @@
-<?php include __DIR__ . '/../includes/header.php';?>
+<?php 
+session_start();
+
+require_once __DIR__ . '/../config/database.php';
+
+$conn = connect_db();
+$error = "";
+
+// Redirect if already logged in
+if (!empty($_SESSION['user_id'])) {
+    header("Location: ../dashboard.php");
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === "POST") {
+
+    $email = trim($_POST['email'] ?? "");
+    $password = $_POST['password'] ?? "";
+
+    if (empty($email) || $password === "") {
+        $error = "All fields are required";
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = "Invalid email address";
+    } else {
+
+        $stmt = $conn->prepare(
+            "SELECT id, username, email, password, role, status
+             FROM users WHERE email = ? LIMIT 1"
+        );
+
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+
+        if ($user && password_verify($password, $user['password'])) {
+
+            if ($user['status'] !== 'active') {
+                $error = "Your account is not active";
+
+            } else {
+
+                session_regenerate_id(true);
+
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['username'] = $user['username'];
+                $_SESSION['email'] = $user['email'];
+                $_SESSION['role'] = $user['role'];
+
+                $stmt->close();
+                $conn->close();
+
+                header("Location: ../dashboard.php");
+                exit;
+            }
+
+        } else {
+            $error = "Invalid email or password";
+        }
+
+        $stmt->close();
+    }
+}
+
+$conn->close();
+
+include __DIR__ . '/../includes/header.php';
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -244,7 +314,7 @@
                     </div>
 
                     <!-- Login Form -->
-                    <form>
+                    <form method="post">
 
                         <!-- Email -->
                         <div class="mb-4">
@@ -319,7 +389,7 @@
                         </div>
 
                         <!-- Login Button -->
-                        <button type="button"
+                        <button type="submit"
                                 class="btn btn-primary btn-login w-100 py-3 rounded-3 fw-semibold">
 
                             <i class="bi bi-box-arrow-in-right me-2"></i>
