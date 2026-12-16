@@ -34,10 +34,10 @@ require_once __DIR__ . '/../includes/header.php';
             </p>
         </div>
 
-        <button type="button" class="btn btn-primary rounded-3 px-4">
+        <a href="/../php_7_8_workspace/school_management/students/create.php" class="btn btn-primary rounded-3 px-4">
             <i class="bi bi-person-plus me-2"></i>
             Add Student
-        </button>
+        </a>
     </div>
 
     <!-- Student Table Card -->

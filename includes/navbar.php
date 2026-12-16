@@ -340,7 +340,7 @@ $adminRole = $_SESSION['admin_role'] ?? 'Administrator';
                     <li><hr class="dropdown-divider"></li>
 
                     <li>
-                        <a class="dropdown-item text-danger" href="logout.php">
+                        <a class="dropdown-item text-danger" href="/php_7_8_workspace/school_management/auth/logout.php">
                             <i class="bi bi-box-arrow-right me-2"></i>
                             Sign Out
                         </a>
