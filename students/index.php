@@ -1,7 +1,7 @@
 
 <?php
 // Authentication (enable when ready)
-// require_once __DIR__ . '/includes/auth_check.php';
+require_once __DIR__ . '/../auth/auth_check.php';
 
 // Header: HTML, Bootstrap CSS, Bootstrap Icons
 require_once __DIR__ . '/../includes/header.php';
