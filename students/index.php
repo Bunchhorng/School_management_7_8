@@ -123,10 +123,21 @@ mysqli_fetch_assoc($students);
                         </a>
 
                         <!-- Delete -->
-                        <a href="delete.php?id=<?= $student['id']; ?>"
-                           class="btn btn-sm btn-outline-danger">
-                            <i class="bi bi-trash"></i>
-                        </a>
+                        <form action="delete.php" method="POST" class="d-inline"
+                        onsubmit="return confirm('Are you sure to delete <?php echo $student['name']?> ?')">
+
+                            <input type="hidden"
+                                name="id"
+                                value="<?= $student['id']; ?>">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                        </form>
 
                     </td>
                 </tr>
