@@ -1,28 +1,32 @@
 
 <?php
-// Authentication (enable when ready)
 require_once __DIR__ . '/../auth/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
-$error = "";
 $conn = connect_db();
+$error = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $name = trim($_POST['name'] ?? '');
     $age = filter_var($_POST['age'] ?? '', FILTER_VALIDATE_INT);
     $gender = $_POST['gender'] ?? '';
     $phone = trim($_POST['phone'] ?? '');
     $address = trim($_POST['address'] ?? '');
 
-    if ($name === '' || $age === false || $age <= 0 ||
-        !in_array($gender, ['Male', 'Female'], true)) {
-
+    if (
+        empty($name) ||
+        $age === false ||
+        $age < 1 ||
+        $age > 120 ||
+        !in_array($gender, ['male', 'female', 'other'], true) ||
+        empty($phone)
+    ) {
         $error = "Please enter valid student information.";
-
     } else {
 
         $sql = "INSERT INTO students
-                (name, age, gender, phone, address, created_at, updated_ad)
+                (name, age, gender, phone, address, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, NOW(), NOW())";
 
         $stmt = mysqli_prepare($conn, $sql);
@@ -38,22 +42,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         if (mysqli_stmt_execute($stmt)) {
+
             mysqli_stmt_close($stmt);
 
             header("Location: index.php");
             exit();
+
         } else {
             $error = "Failed to create student.";
         }
 
         mysqli_stmt_close($stmt);
     }
-
-    $conn->close();
 }
 
-
-// Header: HTML, Bootstrap CSS, Bootstrap Icons
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
