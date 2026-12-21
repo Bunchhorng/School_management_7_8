@@ -14,7 +14,7 @@ $conn = connect_db();
 $sql = "SELECT * FROM students ORDER BY id DESC";
 
 $students = mysqli_query($conn, $sql);
-
+mysqli_fetch_assoc($students);
 ?>
 
 <!-- Dashboard Layout -->
@@ -85,10 +85,8 @@ $students = mysqli_query($conn, $sql);
 
     <tbody>
 
-     
-
-            <?php while ($student = mysqli_fetch_assoc($students)): ?>
-
+            <!-- use foreach loop -->
+            <?php foreach($students as $student): ?> 
                 <tr>
                     <td class="ps-4">
                         <?= $student['id']; ?>
@@ -118,12 +116,6 @@ $students = mysqli_query($conn, $sql);
 
                     <td class="text-end pe-4">
 
-                        <!-- View -->
-                        <a href="show.php?id=<?= $student['id']; ?>"
-                           class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-eye"></i>
-                        </a>
-
                         <!-- Edit -->
                         <a href="update.php?id=<?= $student['id']; ?>"
                            class="btn btn-sm btn-outline-warning">
@@ -139,7 +131,12 @@ $students = mysqli_query($conn, $sql);
                     </td>
                 </tr>
 
-            <?php endwhile; ?>
+            <?php endforeach; ?> 
+
+
+            <!-- user while loop -->
+            <?php //while ($student = mysqli_fetch_assoc($students)): ?>
+            <?php //endwhile; ?> 
 
     </tbody>
 
