@@ -5,6 +5,16 @@ require_once __DIR__ . '/../auth/auth_check.php';
 
 // Header: HTML, Bootstrap CSS, Bootstrap Icons
 require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../config/database.php';
+
+
+
+$conn = connect_db();
+
+$sql = "SELECT * FROM students ORDER BY id DESC";
+
+$students = mysqli_query($conn, $sql);
+
 ?>
 
 <!-- Dashboard Layout -->
@@ -46,12 +56,6 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Card Header -->
         <div class="card-header bg-white border-0 p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <h5 class="fw-bold mb-1">All Students</h5>
-                    <small class="text-body-secondary">
-                        Total 5 students
-                    </small>
-                </div>
 
                 <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
                     <i class="bi bi-mortarboard me-1"></i>
@@ -64,180 +68,82 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="card-body p-0">
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+               <table class="table table-hover align-middle mb-0">
 
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-4 py-3">#</th>
-                            <th>Student ID</th>
-                            <th>Full Name</th>
-                            <th>Gender</th>
-                            <th>Class</th>
-                            <th>Phone</th>
-                            <th>Status</th>
-                            <th class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
+    <thead class="table-light">
+        <tr>
+            <th class="ps-4 py-3">#</th>
+            <th>Full Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Created At</th>
+            <th class="text-end pe-4">Actions</th>
+        </tr>
+    </thead>
 
-                    <tbody>
+    <tbody>
 
-                        <!-- Student 1 -->
-                        <tr>
-                            <td class="ps-4">1</td>
-                            <td>STU001</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                    <span class="fw-semibold">Sok Dara</span>
-                                </div>
-                            </td>
-                            <td>Male</td>
-                            <td>Grade 10A</td>
-                            <td>012 345 678</td>
-                            <td>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                    Active
-                                </span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <button type="button" class="btn btn-sm btn-outline-primary" title="View">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-warning" title="Edit">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
+     
 
-                        <!-- Student 2 -->
-                        <tr>
-                            <td class="ps-4">2</td>
-                            <td>STU002</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                    <span class="fw-semibold">Chan Sopheak</span>
-                                </div>
-                            </td>
-                            <td>Female</td>
-                            <td>Grade 11B</td>
-                            <td>098 765 432</td>
-                            <td>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                    Active
-                                </span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <button type="button" class="btn btn-sm btn-outline-primary" title="View">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-warning" title="Edit">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
+            <?php while ($student = mysqli_fetch_assoc($students)): ?>
 
-                        <!-- Student 3 -->
-                        <tr>
-                            <td class="ps-4">3</td>
-                            <td>STU003</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                    <span class="fw-semibold">Lim Vanna</span>
-                                </div>
-                            </td>
-                            <td>Male</td>
-                            <td>Grade 12A</td>
-                            <td>011 234 567</td>
-                            <td>
-                                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
-                                    Inactive
-                                </span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <button type="button" class="btn btn-sm btn-outline-primary" title="View">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-warning" title="Edit">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
+                <tr>
+                    <td class="ps-4">
+                        <?= $student['id']; ?>
+                    </td>
 
-                        <!-- Student 4 -->
-                        <tr>
-                            <td class="ps-4">4</td>
-                            <td>STU004</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                    <span class="fw-semibold">Kim Sreyneang</span>
-                                </div>
-                            </td>
-                            <td>Female</td>
-                            <td>Grade 10B</td>
-                            <td>096 123 456</td>
-                            <td>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                    Active
-                                </span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <button type="button" class="btn btn-sm btn-outline-primary" title="View">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-warning" title="Edit">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
 
-                        <!-- Student 5 -->
-                        <tr>
-                            <td class="ps-4">5</td>
-                            <td>STU005</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                    <span class="fw-semibold">Heng Rithy</span>
-                                </div>
-                            </td>
-                            <td>Male</td>
-                            <td>Grade 11A</td>
-                            <td>097 654 321</td>
-                            <td>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                    Active
-                                </span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <button type="button" class="btn btn-sm btn-outline-primary" title="View">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-warning" title="Edit">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
+                            <i class="bi bi-person-circle fs-4 text-primary"></i>
 
-                    </tbody>
-                </table>
+                            <span class="fw-semibold">
+                                <?= htmlspecialchars($student['name']); ?>
+                            </span>
+
+                        </div>
+                    </td>
+
+                    <td><?= $student['age']; ?></td>
+
+                    <td><?= htmlspecialchars(ucfirst($student['gender'])); ?></td>
+
+                    <td><?= htmlspecialchars($student['phone'] ?? ''); ?></td>
+
+                    <td><?= htmlspecialchars($student['address'] ?? ''); ?></td>
+
+                    <td><?= $student['created_at']; ?></td>
+
+                    <td class="text-end pe-4">
+
+                        <!-- View -->
+                        <a href="show.php?id=<?= $student['id']; ?>"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+
+                        <!-- Edit -->
+                        <a href="update.php?id=<?= $student['id']; ?>"
+                           class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                        <!-- Delete -->
+                        <a href="delete.php?id=<?= $student['id']; ?>"
+                           class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                    </td>
+                </tr>
+
+            <?php endwhile; ?>
+
+    </tbody>
+
+</table>
             </div>
 
         </div>
