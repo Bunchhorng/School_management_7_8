@@ -3,7 +3,37 @@
 // Authentication
 require_once __DIR__ . '/../auth/auth_check.php';
 
-// Header: Bootstrap CSS + Bootstrap Icons
+// Database
+require_once __DIR__ . '/../config/database.php';
+
+$conn = connect_db();
+
+// Get all teachers
+$sql = "SELECT * FROM teachers ORDER BY id DESC";
+$teachers = mysqli_query($conn, $sql);
+
+if (!$teachers) {
+    die("Query Failed: " . mysqli_error($conn));
+}
+
+// Get teacher statistics
+$stats_sql = "
+    SELECT
+        COUNT(*) AS total,
+        COALESCE(SUM(LOWER(gender) = 'male'), 0) AS male,
+        COALESCE(SUM(LOWER(gender) = 'female'), 0) AS female
+    FROM teachers
+";
+
+$stats_result = mysqli_query($conn, $stats_sql);
+$stats = mysqli_fetch_assoc($stats_result);
+
+// Total teachers
+$total = (int) $stats['total'];
+$male = (int) $stats['male'];
+$female = (int) $stats['female'];
+
+// Header
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -29,6 +59,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div>
                     <h3 class="fw-bold mb-1">Teacher Management</h3>
+
                     <p class="text-body-secondary mb-0">
                         Manage and view all teacher information.
                     </p>
@@ -46,12 +77,20 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <!-- Total Teachers -->
                 <div class="col-md-4">
+
                     <div class="card border-0 shadow-sm rounded-4 h-100">
+
                         <div class="card-body p-4 d-flex justify-content-between align-items-center">
 
                             <div>
-                                <p class="text-body-secondary mb-1">Total Teachers</p>
-                                <h3 class="fw-bold mb-0">25</h3>
+                                <p class="text-body-secondary mb-1">
+                                    Total Teachers
+                                </p>
+
+                                <h3 class="fw-bold mb-1">
+                                    <?= $total; ?>
+                                </h3>
+
                                 <small class="text-success">
                                     <i class="bi bi-people-fill me-1"></i>
                                     Registered teachers
@@ -63,19 +102,29 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
 
                         </div>
+
                     </div>
+
                 </div>
 
                 <!-- Male Teachers -->
                 <div class="col-md-4">
+
                     <div class="card border-0 shadow-sm rounded-4 h-100">
+
                         <div class="card-body p-4 d-flex justify-content-between align-items-center">
 
                             <div>
-                                <p class="text-body-secondary mb-1">Male Teachers</p>
-                                <h3 class="fw-bold mb-0">15</h3>
+                                <p class="text-body-secondary mb-1">
+                                    Male Teachers
+                                </p>
+
+                                <h3 class="fw-bold mb-1">
+                                    <?= $male; ?>
+                                </h3>
+
                                 <small class="text-body-secondary">
-                                    60% of total teachers
+                                    <?= $total > 0 ? round(($male / $total) * 100) : 0; ?>% of total teachers
                                 </small>
                             </div>
 
@@ -84,19 +133,29 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
 
                         </div>
+
                     </div>
+
                 </div>
 
                 <!-- Female Teachers -->
                 <div class="col-md-4">
+
                     <div class="card border-0 shadow-sm rounded-4 h-100">
+
                         <div class="card-body p-4 d-flex justify-content-between align-items-center">
 
                             <div>
-                                <p class="text-body-secondary mb-1">Female Teachers</p>
-                                <h3 class="fw-bold mb-0">10</h3>
+                                <p class="text-body-secondary mb-1">
+                                    Female Teachers
+                                </p>
+
+                                <h3 class="fw-bold mb-1">
+                                    <?= $female; ?>
+                                </h3>
+
                                 <small class="text-body-secondary">
-                                    40% of total teachers
+                                    <?= $total > 0 ? round(($female / $total) * 100) : 0; ?>% of total teachers
                                 </small>
                             </div>
 
@@ -105,12 +164,14 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
 
                         </div>
+
                     </div>
+
                 </div>
 
             </div>
 
-            <!-- Teacher Table Card -->
+            <!-- Teacher Directory -->
             <div class="card border-0 shadow-sm rounded-4">
 
                 <!-- Card Header -->
@@ -119,22 +180,29 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
                         <div>
-                            <h5 class="fw-bold mb-1">Teacher List</h5>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-person-vcard text-primary me-2"></i>
+                                Teacher Directory
+                            </h5>
+
                             <small class="text-body-secondary">
-                                Academic Year 2026–2027
+                                View and manage all registered teachers.
                             </small>
                         </div>
 
                         <!-- Search -->
-                        <div class="input-group" style="max-width: 280px;">
+                        <div class="input-group" style="max-width: 300px;">
 
                             <span class="input-group-text bg-body border-end-0">
                                 <i class="bi bi-search"></i>
                             </span>
 
-                            <input type="text"
-                                   class="form-control border-start-0"
-                                   placeholder="Search teacher...">
+                            <input
+                                type="text"
+                                class="form-control border-start-0"
+                                id="searchTeacher"
+                                placeholder="Search teacher..."
+                            >
 
                         </div>
 
@@ -142,282 +210,225 @@ require_once __DIR__ . '/../includes/header.php';
 
                 </div>
 
-                <!-- Table -->
-                <div class="card-body p-0">
+                <!-- Teacher Cards -->
+                <div class="card-body p-4">
 
-                    <div class="table-responsive">
+                    <div class="row g-4" id="teacherContainer">
 
-                        <table class="table table-hover align-middle mb-0">
+                        <?php if ($total > 0): ?>
 
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="ps-4 py-3">#</th>
-                                    <th>Teacher Name</th>
-                                    <th>Email</th>
-                                    <th>Gender</th>
-                                    <th>Phone</th>
-                                    <th>Subject</th>
-                                    <th>Status</th>
-                                    <th class="text-end pe-4">Actions</th>
-                                </tr>
-                            </thead>
+                            <?php while ($teacher = mysqli_fetch_assoc($teachers)): ?>
 
-                            <tbody>
+                                <div class="col-xl-3 col-lg-4 col-md-6 teacher-item">
 
-                                <!-- Teacher 1 -->
-                                <tr>
-                                    <td class="ps-4">1</td>
+                                    <div class="card border rounded-4 h-100 shadow-sm teacher-card">
 
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
+                                        <!-- Teacher Information -->
+                                        <div class="card-body text-center p-4">
 
-                                            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
-                                                 style="width:40px;height:40px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
+                                            <!-- Profile Image -->
+                                            <?php if (!empty($teacher['profile'])): ?>
+
+                                                <img
+                                                    src="../uploads/teachers/<?= htmlspecialchars($teacher['profile']); ?>"
+                                                    alt="Teacher Profile"
+                                                    width="105"
+                                                    height="105"
+                                                    class="rounded-circle object-fit-cover border border-3 mb-3"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                                >
+
+                                                <div
+                                                    class="rounded-circle bg-primary-subtle text-primary align-items-center justify-content-center mx-auto mb-3"
+                                                    style="width:105px;height:105px;display:none;"
+                                                >
+                                                    <i class="bi bi-person-fill fs-1"></i>
+                                                </div>
+
+                                            <?php else: ?>
+
+                                                <div
+                                                    class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center mx-auto mb-3"
+                                                    style="width:105px;height:105px;"
+                                                >
+                                                    <i class="bi bi-person-fill fs-1"></i>
+                                                </div>
+
+                                            <?php endif; ?>
+
+                                            <!-- Teacher Name -->
+                                            <h5 class="fw-bold mb-1">
+                                                <?= htmlspecialchars($teacher['name']); ?>
+                                            </h5>
+
+                                            <!-- Position -->
+                                            <p class="text-primary fw-semibold small mb-3">
+                                                <?= htmlspecialchars($teacher['position']); ?>
+                                            </p>
+
+                                            <!-- Gender -->
+                                            <div class="d-flex justify-content-center flex-wrap gap-2 mb-3">
+
+                                                <?php
+                                                $gender = strtolower($teacher['gender']);
+
+                                                $genderClass = $gender === 'male'
+                                                    ? 'bg-info-subtle text-info'
+                                                    : 'bg-danger-subtle text-danger';
+                                                ?>
+
+                                                <span class="badge <?= $genderClass; ?> rounded-pill px-3 py-2">
+                                                    <i class="bi bi-gender-ambiguous me-1"></i>
+                                                    <?= htmlspecialchars(ucfirst($teacher['gender'])); ?>
+                                                </span>
+
+                                                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                                                    <i class="bi bi-calendar3 me-1"></i>
+                                                    <?= htmlspecialchars($teacher['age']); ?> Years
+                                                </span>
+
                                             </div>
 
-                                            <div>
-                                                <div class="fw-semibold">Dara Sok</div>
-                                                <small class="text-body-secondary">TCH-001</small>
+                                            <hr>
+
+                                            <!-- Teacher ID -->
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                                <small class="text-body-secondary">
+                                                    Teacher ID
+                                                </small>
+
+                                                <small class="fw-semibold">
+                                                    TCH-<?= str_pad($teacher['id'], 3, '0', STR_PAD_LEFT); ?>
+                                                </small>
+
                                             </div>
 
-                                        </div>
-                                    </td>
+                                            <!-- Created Date -->
+                                            <div class="d-flex justify-content-between align-items-center">
 
-                                    <td>dara@gmail.com</td>
-                                    <td>Male</td>
-                                    <td>012 345 678</td>
-                                    <td>Mathematics</td>
+                                                <small class="text-body-secondary">
+                                                    Joined Date
+                                                </small>
 
-                                    <td>
-                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">
-                                            Active
-                                        </span>
-                                    </td>
+                                                <small class="fw-semibold">
+                                                    <?= !empty($teacher['created_at'])
+                                                        ? date('d M Y', strtotime($teacher['created_at']))
+                                                        : 'N/A'; ?>
+                                                </small>
 
-                                    <td class="text-end pe-4">
-                                        <a href="update.php?id=1" class="btn btn-sm btn-outline-warning">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-
-                                        <button type="button" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <!-- Teacher 2 -->
-                                <tr>
-                                    <td class="ps-4">2</td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-
-                                            <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center"
-                                                 style="width:40px;height:40px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
-                                            </div>
-
-                                            <div>
-                                                <div class="fw-semibold">Srey Mom</div>
-                                                <small class="text-body-secondary">TCH-002</small>
-                                            </div>
-
-                                        </div>
-                                    </td>
-
-                                    <td>sreymom@gmail.com</td>
-                                    <td>Female</td>
-                                    <td>096 456 789</td>
-                                    <td>English</td>
-
-                                    <td>
-                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">
-                                            Active
-                                        </span>
-                                    </td>
-
-                                    <td class="text-end pe-4">
-                                        <a href="update.php?id=2" class="btn btn-sm btn-outline-warning">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-
-                                        <button type="button" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <!-- Teacher 3 -->
-                                <tr>
-                                    <td class="ps-4">3</td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-
-                                            <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center"
-                                                 style="width:40px;height:40px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
-                                            </div>
-
-                                            <div>
-                                                <div class="fw-semibold">Vicheka Lim</div>
-                                                <small class="text-body-secondary">TCH-003</small>
                                             </div>
 
                                         </div>
-                                    </td>
 
-                                    <td>vicheka@gmail.com</td>
-                                    <td>Male</td>
-                                    <td>010 222 333</td>
-                                    <td>Computer Science</td>
+                                        <!-- Card Footer -->
+                                        <div class="card-footer bg-body border-0 p-3">
 
-                                    <td>
-                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">
-                                            Active
-                                        </span>
-                                    </td>
+                                            <div class="d-flex gap-2">
 
-                                    <td class="text-end pe-4">
-                                        <a href="update.php?id=3" class="btn btn-sm btn-outline-warning">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
+                                                <!-- Edit Button -->
+                                                <a
+                                                    href="update.php?id=<?= (int) $teacher['id']; ?>"
+                                                    class="btn btn-outline-warning rounded-3 flex-grow-1"
+                                                >
+                                                    <i class="bi bi-pencil-square me-1"></i>
+                                                    Edit
+                                                </a>
 
-                                        <button type="button" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
+                                                <!-- Delete Button -->
+                                                <form
+                                                    action="delete.php"
+                                                    method="POST"
+                                                    class="flex-grow-1"
+                                                    onsubmit="return confirm('Are you sure you want to delete this teacher?');"
+                                                >
 
-                                <!-- Teacher 4 -->
-                                <tr>
-                                    <td class="ps-4">4</td>
+                                                    <input
+                                                        type="hidden"
+                                                        name="id"
+                                                        value="<?= (int) $teacher['id']; ?>"
+                                                    >
 
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-outline-danger rounded-3 w-100"
+                                                    >
+                                                        <i class="bi bi-trash me-1"></i>
+                                                        Delete
+                                                    </button>
 
-                                            <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center"
-                                                 style="width:40px;height:40px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
-                                            </div>
+                                                </form>
 
-                                            <div>
-                                                <div class="fw-semibold">Sophea Chan</div>
-                                                <small class="text-body-secondary">TCH-004</small>
-                                            </div>
-
-                                        </div>
-                                    </td>
-
-                                    <td>sophea@gmail.com</td>
-                                    <td>Female</td>
-                                    <td>088 555 666</td>
-                                    <td>Physics</td>
-
-                                    <td>
-                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">
-                                            Inactive
-                                        </span>
-                                    </td>
-
-                                    <td class="text-end pe-4">
-                                        <a href="update.php?id=4" class="btn btn-sm btn-outline-warning">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-
-                                        <button type="button" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <!-- Teacher 5 -->
-                                <tr>
-                                    <td class="ps-4">5</td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-
-                                            <div class="rounded-circle bg-info-subtle text-info d-flex align-items-center justify-content-center"
-                                                 style="width:40px;height:40px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
-                                            </div>
-
-                                            <div>
-                                                <div class="fw-semibold">Bopha Heng</div>
-                                                <small class="text-body-secondary">TCH-005</small>
                                             </div>
 
                                         </div>
-                                    </td>
 
-                                    <td>bopha@gmail.com</td>
-                                    <td>Female</td>
-                                    <td>097 888 999</td>
-                                    <td>Biology</td>
+                                    </div>
 
-                                    <td>
-                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">
-                                            Active
-                                        </span>
-                                    </td>
+                                </div>
 
-                                    <td class="text-end pe-4">
-                                        <a href="update.php?id=5" class="btn btn-sm btn-outline-warning">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
+                            <?php endwhile; ?>
 
-                                        <button type="button" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
+                        <?php else: ?>
 
-                            </tbody>
+                            <!-- Empty State -->
+                            <div class="col-12 text-center py-5">
 
-                        </table>
+                                <div class="mb-3">
+                                    <i class="bi bi-people text-body-secondary"
+                                       style="font-size:65px;"></i>
+                                </div>
+
+                                <h5 class="fw-bold">
+                                    No Teachers Found
+                                </h5>
+
+                                <p class="text-body-secondary">
+                                    There are currently no registered teachers.
+                                </p>
+
+                                <a href="create.php" class="btn btn-primary rounded-3">
+                                    <i class="bi bi-person-plus me-2"></i>
+                                    Add First Teacher
+                                </a>
+
+                            </div>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                    <!-- No Search Results -->
+                    <div id="noSearchResults" class="text-center py-5 d-none">
+
+                        <i class="bi bi-search text-body-secondary"
+                           style="font-size:50px;"></i>
+
+                        <h6 class="fw-bold mt-3">
+                            No Matching Teachers
+                        </h6>
+
+                        <p class="text-body-secondary mb-0">
+                            Try searching with another keyword.
+                        </p>
 
                     </div>
 
                 </div>
 
-                <!-- Table Footer -->
+                <!-- Footer -->
                 <div class="card-footer bg-body border-0 p-4">
 
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex justify-content-between align-items-center">
 
                         <small class="text-body-secondary">
-                            Showing 1 to 5 of 25 teachers
+                            Total <?= $total; ?> teacher(s)
                         </small>
 
-                        <nav aria-label="Teacher list pagination">
-
-                            <ul class="pagination pagination-sm mb-0">
-
-                                <li class="page-item disabled">
-                                    <a class="page-link">Previous</a>
-                                </li>
-
-                                <li class="page-item active">
-                                    <a class="page-link">1</a>
-                                </li>
-
-                                <li class="page-item">
-                                    <a class="page-link" href="#">2</a>
-                                </li>
-
-                                <li class="page-item">
-                                    <a class="page-link" href="#">3</a>
-                                </li>
-
-                                <li class="page-item">
-                                    <a class="page-link" href="#">Next</a>
-                                </li>
-
-                            </ul>
-
-                        </nav>
+                        <small class="text-body-secondary">
+                            <i class="bi bi-grid me-1"></i>
+                            Card View
+                        </small>
 
                     </div>
 
@@ -430,4 +441,62 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
 </div>
+
+<!-- Search Function -->
+<script>
+    const searchInput = document.getElementById('searchTeacher');
+    const teacherItems = document.querySelectorAll('.teacher-item');
+    const noResults = document.getElementById('noSearchResults');
+
+    searchInput.addEventListener('input', function () {
+
+        const keyword = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        teacherItems.forEach(item => {
+
+            const teacherInfo = item.textContent.toLowerCase();
+
+            if (teacherInfo.includes(keyword)) {
+
+                item.style.display = '';
+                visibleCount++;
+
+            } else {
+
+                item.style.display = 'none';
+
+            }
+
+        });
+
+        // Show empty search message
+        if (visibleCount === 0 && teacherItems.length > 0) {
+
+            noResults.classList.remove('d-none');
+
+        } else {
+
+            noResults.classList.add('d-none');
+
+        }
+
+    });
+</script>
+
+<!-- Custom Card Styling -->
+<style>
+    .teacher-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .teacher-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    .teacher-card img {
+        object-fit: cover;
+    }
+</style>
 ```
