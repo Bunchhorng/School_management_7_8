@@ -167,7 +167,7 @@ include __DIR__ . '/../includes/header.php';
 
         <!-- Teachers -->
         <li class="nav-item">
-            <a href="teachers.php" class="nav-link">
+            <a href="/php_7_8_workspace/school_management/teachers/index.php" class="nav-link">
                 <i class="bi bi-person-badge"></i>
                 <span>Teachers</span>
             </a>
